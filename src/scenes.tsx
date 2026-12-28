@@ -153,7 +153,7 @@ export function NetworkScene({device,target,result,label}:{device:Device;target:
     <Text x={22} y={30} size={12} color={C.muted} weight={650}>Home Wi-Fi network</Text>
     <Router x={routerX} y={routerY}/>
     <path d={sharedPath} fill="none" stroke="#5c769b" strokeWidth="1.8" strokeDasharray="5 6"/>
-    <Text x={laptopTop} y={ly-9} anchor="middle" size={13} color={device==='laptop'?C.cyan:C.ink} weight={650}>Your laptop</Text>
+    <Text x={laptopTop} y={ly+lh+26} anchor="middle" size={13} color={device==='laptop'?C.cyan:C.ink} weight={650}>Your laptop</Text>
     <Laptop x={lx} y={ly} w={lw} h={lh}>
       <rect x="18" y="23" width={lw-36} height={lh-44} rx="6" fill="#133447" stroke={device==='laptop'?C.cyan:'#426481'}/>
       <Shop x={25} y={32} scale={.72}/>
@@ -161,10 +161,10 @@ export function NetworkScene({device,target,result,label}:{device:Device;target:
       <Text x={57} y={62} size={narrow?10.5:12.5} color={C.green}>Listening</Text>
       <Text x={lw/2} y={lh-29} size={narrow?10.5:13} mono anchor="middle">127.0.0.1:3000</Text>
     </Laptop>
-    <Text x={laptopTop} y={ly+lh+39} size={narrow?12:13} anchor="middle" mono color={C.blue}>192.168.1.10</Text>
-    <Text x={fromX} y={py-9} anchor="middle" size={13} color={device==='phone'?C.cyan:C.ink} weight={650}>Your phone</Text>
+    <Text x={laptopTop} y={ly+lh+43} size={narrow?12:13} anchor="middle" mono color={C.blue}>192.168.1.10</Text>
+    <Text x={fromX} y={py+ph+26} anchor="middle" size={13} color={device==='phone'?C.cyan:C.ink} weight={650}>Your phone</Text>
     <Phone x={px} y={py} w={pw} h={ph} selected={device==='phone'} address={target}/>
-    <Text x={fromX} y={py+ph+39} size={narrow?11:13} anchor="middle" mono color={C.blue}>192.168.1.20</Text>
+    <Text x={fromX} y={py+ph+43} size={narrow?11:13} anchor="middle" mono color={C.blue}>192.168.1.20</Text>
     {lan&&<><Trace path={deliveryPath} color={C.amber} active reduced={reduced} end={[laptopTop,ly]}/><Cross x={laptopTop} y={ly}/></>}
     {phone&&<><Trace path={phonePath} color={C.red} active reduced={reduced} end={phoneEnd}/><Cross x={phoneEnd[0]} y={phoneEnd[1]}/></>}
     {local&&<><Trace path={laptopPath} color={C.green} active reduced={reduced} end={[lx+lw-28,ly+68]}/><Check x={lx+lw-28} y={ly+68}/></>}
