@@ -1,7 +1,8 @@
 import {useState} from 'react';
 import {demoButtonLabel,demoCaption,nextDemoStep,type Lesson} from './curriculum.ts';
 import {Diagram} from './diagram.tsx';
-import {DeploymentScene,LoopbackScene,NetworkScene,ProcessScene} from './scenes.tsx';
+import {DeploymentScene,NetworkScene} from './scenes.tsx';
+import {ArtProcess,ArtLoopback} from './light-scenes.tsx';
 import {traceRequest,requestExplanation,type Device,type Target,type NetworkResult} from './simulation.ts';
 
 function ReplayIcon(){return <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8a6 6 0 1 1 0 5M4 3v5h5"/></svg>}
@@ -46,12 +47,12 @@ function GuidedSimulation({lesson}:{lesson:Lesson}){
   const icon=isProcess?(running?'stop':'play'):isDeployment&&step===3?'check':'send';
   function perform(){setStep(s=>nextDemoStep(lesson,s));setAttempt(n=>n+1)}
   function restart(){setStep(0);setAttempt(n=>n+1)}
-  return <figure className="figure simulation-figure">
+  return <figure className={'figure simulation-figure'+(isProcess||lesson.id==='localhost'?' lightweight-figure':'')}>
     <div className="sim-header">
       <span className="sim-header-title"><span className="sim-symbol"/>{header}</span>
       {isDeployment?<button className="sim-replay" onClick={restart} aria-label="Restart deployment simulation" title="Restart deployment simulation" disabled={step===0}><ReplayIcon/></button>:<span className="sim-mode">Simulation</span>}
     </div>
-    {isProcess?<ProcessScene key={attempt} running={running} label={caption} intro={lesson.id==='host'}/>:lesson.id==='localhost'?<LoopbackScene key={attempt} active={active} label={caption}/>:isDeployment?<DeploymentScene key={attempt} step={step} label={caption}/>:<Diagram key={attempt} lesson={lesson} step={step}/>}
+    {isProcess?<ArtProcess key={attempt} running={running} label={caption} intro={lesson.id==='host'}/>:lesson.id==='localhost'?<ArtLoopback key={attempt} active={active} label={caption}/>:isDeployment?<DeploymentScene key={attempt} step={step} label={caption}/>:<Diagram key={attempt} lesson={lesson} step={step}/>}
     <div className="sim-console">
       {isDeployment&&<div className="deploy-progress" aria-label={step+' of 4 deployment steps complete'}><div className="deploy-steps">{[1,2,3,4].map(i=><span key={i} className={step>=i?'done':step===i-1?'current':''}/>)}</div><span>{step} of 4 complete</span></div>}
       <figcaption aria-live="polite">{caption}</figcaption>

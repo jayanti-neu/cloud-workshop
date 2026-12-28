@@ -21,6 +21,10 @@ test('definitions precede practice, remote rental precedes actual deployment',()
   const ids=lessons.map(l=>l.id);
   for(const [before,after] of [['request','tcp'],['localhost','port'],['port','tcp'],['tcp','listener'],['listener','wrong-port'],['phone-localhost','lan'],['lan','binding'],['binding','firewall'],['remote','deployment'],['deployment','cloud']]) assert.ok(ids.indexOf(before)<ids.indexOf(after));
   assert.match(lessons.find(l=>l.id==='remote')!.beats![0].caption,/code and running process are not there/);
+  const localhost=lessons.find(l=>l.id==='localhost')!;
+  assert.match(localhost.introduction,/A loopback address is.*back to the same device/);
+  assert.match(localhost.introduction,/127\.0\.0\.1/);
+  assert.match(localhost.introduction,/keeps this traffic inside/);
   const deployment=lessons.find(l=>l.id==='deployment')!;
   assert.deepEqual(deployment.beats!.map(b=>b.action),['Deliver the application code','Prepare the runtime and configuration','Start the app','Verify from the remote host']);
   assert.match(demoCaption(deployment,4),/not public internet access/);
