@@ -1,5 +1,8 @@
 # Micro-lesson product direction
 
+> **HISTORICAL — superseded.** This document records an earlier proposal or prototype. It is not a current build plan, pilot scope, or schedule. Use [curriculum-architecture.md](curriculum-architecture.md) as the sole source of truth. Research and design rationale below are retained for reference.
+
+
 This implements the founder's December 2026 feedback: one concept per page, fewer visual elements, a gradual progression, and learning that works in short interruptions. This chapter supersedes the previous large, multi-scenario L02 page as the initial learning experience; the original remains on main until review.
 
 ## Learning contract

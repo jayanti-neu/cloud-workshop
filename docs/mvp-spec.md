@@ -1,4 +1,7 @@
 # Cloud learning platform — demand validation and first-release specification
+
+> **HISTORICAL — superseded.** This document records an earlier proposal or prototype. It is not a current build plan, pilot scope, or schedule. Use [curriculum-architecture.md](curriculum-architecture.md) as the sole source of truth. Research and design rationale below are retained for reference.
+
 **Date:** December 26, 2026  
 **Status:** proposed, not implemented or validated. A companion to the existing curriculum, not a replacement.
 

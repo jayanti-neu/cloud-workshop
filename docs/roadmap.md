@@ -1,5 +1,8 @@
 # Product roadmap
 
+> **HISTORICAL — superseded.** This document records an earlier proposal or prototype. It is not a current build plan, pilot scope, or schedule. Use [curriculum-architecture.md](curriculum-architecture.md) as the sole source of truth. Research and design rationale below are retained for reference.
+
+
 Cloud Workshop is a provisional name for an original, vendor-neutral, visual cloud-engineering learning platform. The target learner can use a terminal and Git but needs a practical bridge from running an app locally to operating infrastructure. Certification mappings are secondary. The long-term curriculum is not a job guarantee.
 
 ## Current slice

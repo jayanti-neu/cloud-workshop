@@ -1,18 +1,39 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {adjacentLesson,defaultProgress,lessons,navigateProgress,pageFromHash,readProgress} from '../src/curriculum.ts';
-test('chapter has ten unique, ordered concepts, each self-contained',()=>{
-  assert.equal(lessons.length,10);
-  assert.equal(new Set(lessons.map(l=>l.id)).size,10);
-  assert.equal(lessons[0].id,'host');
-  assert.equal(lessons[9].id,'cloud');
+import {readFileSync} from 'node:fs';
+import {adjacentLesson,defaultProgress,demoButtonLabel,demoCaption,nextDemoStep,lessons,navigateProgress,pageFromHash,readProgress} from '../src/curriculum.ts';
+
+test('pilot matches the single authoritative chapter order',()=>{
+  const doc=readFileSync(new URL('../docs/curriculum-architecture.md',import.meta.url),'utf8');
+  const table=doc.split('### Pilot chapter: exact authored order')[1].split('### Validation gate')[0];
+  const ids=[...table.matchAll(/^\| ([a-z][a-z-]+) \|/gm)].map(m=>m[1]);
+  assert.deepEqual(lessons.map(l=>l.id),ids);
+  assert.equal(ids.length,19);
+  assert.equal(new Set(ids).size,ids.length);
   for(const l of lessons){
-    assert.ok(l.introduction.length<260);
-    assert.ok(l.caption.length<160);
-    assert.equal(Boolean(l.action),Boolean(l.revealed));
+    assert.ok(l.introduction.length<=420,l.id);
+    assert.ok(l.caption.length<=220,l.id);
+    assert.ok(l.bridge.length>0,l.id);
+    for(const beat of l.beats??[]) assert.ok(beat.action&&beat.caption,l.id);
   }
 });
-test('previous and next respect boundaries and finish after the tenth concept',()=>{
+test('definitions precede practice, remote rental precedes actual deployment',()=>{
+  const ids=lessons.map(l=>l.id);
+  for(const [before,after] of [['request','tcp'],['localhost','port'],['port','tcp'],['tcp','listener'],['listener','wrong-port'],['phone-localhost','lan'],['lan','binding'],['binding','firewall'],['remote','deployment'],['deployment','cloud']]) assert.ok(ids.indexOf(before)<ids.indexOf(after));
+  assert.match(lessons.find(l=>l.id==='remote')!.beats![0].caption,/code and running process are not there/);
+  const deployment=lessons.find(l=>l.id==='deployment')!;
+  assert.deepEqual(deployment.beats!.map(b=>b.action),['Deliver the application code','Prepare the runtime and configuration','Start the app','Verify from the remote host']);
+  assert.match(demoCaption(deployment,4),/not public internet access/);
+  let step=0;
+  for(const beat of deployment.beats!){
+    assert.equal(demoButtonLabel(deployment,step),beat.action);
+    step=nextDemoStep(deployment,step);
+    assert.equal(demoCaption(deployment,step),beat.caption);
+  }
+  assert.equal(demoButtonLabel(deployment,step),'Reset illustration');
+  assert.equal(nextDemoStep(deployment,step),0);
+});
+test('previous and next respect boundaries',()=>{
   assert.equal(adjacentLesson('host',-1),null);
   assert.equal(adjacentLesson('host',1),'process');
   assert.equal(adjacentLesson('cloud',1),'complete');
@@ -27,10 +48,10 @@ test('progress saves location and explicit completion only; navigation never loc
   assert.equal(readProgress(JSON.stringify(p)).lastPage,'wrong-port');
   assert.deepEqual(navigateProgress(p,'unknown'),p);
 });
-test('invalid, unsupported or duplicate local progress is handled safely',()=>{
+test('invalid, old or duplicate local progress is handled safely',()=>{
   assert.deepEqual(readProgress('broken'),defaultProgress());
-  assert.deepEqual(readProgress('{"version":2,"lastPage":"host","completed":[]}'),defaultProgress());
-  assert.deepEqual(readProgress('{"version":1,"lastPage":"cloud","completed":["host","fake","host"]}').completed,['host']);
+  assert.deepEqual(readProgress('{"version":1,"lastPage":"cloud","completed":["host"]}'),defaultProgress());
+  assert.deepEqual(readProgress('{"version":2,"lastPage":"cloud","completed":["host","fake","host"]}').completed,['host']);
   assert.equal(pageFromHash('#practice'),'practice');
   assert.equal(pageFromHash('#not-a-page'),null);
 });

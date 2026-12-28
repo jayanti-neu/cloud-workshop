@@ -18,29 +18,52 @@ try:
         errors=[]
         desktop.on('pageerror',lambda error:errors.append(str(error)))
         desktop.goto(url)
-        expect(desktop.get_by_role('heading',name='Where does an app live?')).to_be_visible()
+        expect(desktop.get_by_role('heading',name='Your shop starts on your laptop.')).to_be_visible()
         expect(desktop.get_by_role('button',name='Previous')).to_be_disabled()
         desktop.screenshot(path=str(root/'preview.png'))
         desktop.get_by_role('button',name='Continue').click()
         expect(desktop.get_by_role('heading',name='An app needs to be running.')).to_be_visible()
-        desktop.get_by_role('button',name='Start the app').click()
-        expect(desktop.locator('figcaption')).to_have_text('TinyShop is now running on the host.')
+        desktop.get_by_role('button',name='Start TinyShop').click()
+        expect(desktop.locator('figcaption')).to_have_text('TinyShop is now a running process on your laptop.')
         desktop.get_by_role('button',name='Reset illustration').click()
-        expect(desktop.locator('figcaption')).to_have_text('TinyShop is installed, but not running yet.')
+        expect(desktop.locator('figcaption')).to_have_text('TinyShop is installed but not running.')
         desktop.get_by_role('button',name='Continue').click()
         desktop.get_by_role('button',name='Stop the app').click()
-        expect(desktop.locator('figcaption')).to_have_text('The host is still on. TinyShop has stopped.')
+        expect(desktop.locator('figcaption')).to_contain_text('TinyShop has stopped')
         desktop.goto(url)
         expect(desktop.get_by_role('heading',name='What if the app stops?')).to_be_visible()
         desktop.get_by_role('button',name='Contents').click()
-        expect(desktop.get_by_text('2 of 10 lessons completed')).to_be_visible()
+        expect(desktop.get_by_text('2 of 19 lessons completed')).to_be_visible()
         desktop.get_by_role('button',name='The wrong port won’t work.').click()
         desktop.get_by_role('button',name='Request port 3001').click()
-        expect(desktop.locator('figcaption')).to_have_text('No listener matches. The connection fails before there is an HTTP response.')
+        expect(desktop.locator('figcaption')).to_contain_text('No listener matches.')
         desktop.go_back()
         expect(desktop.get_by_role('heading',name='What if the app stops?')).to_be_visible()
-        desktop.get_by_role('button',name='Contents').click()
-        desktop.get_by_role('button',name='Why do we use the cloud?').click()
+        desktop.goto(url+'#localhost')
+        expect(desktop.get_by_role('heading',name='Localhost means this device.')).to_be_visible()
+        desktop.get_by_role('button',name='Send to 127.0.0.1').click()
+        expect(desktop.locator('figcaption')).to_contain_text('stays inside your laptop')
+        desktop.goto(url+'#phone-localhost')
+        desktop.get_by_role('button',name='Try localhost on your phone').click()
+        expect(desktop.locator('figcaption')).to_contain_text('no TinyShop listener there')
+        desktop.goto(url+'#remote')
+        desktop.get_by_role('button',name='Rent a host in the model').click()
+        expect(desktop.locator('figcaption')).to_contain_text('code and running process are not there')
+        desktop.get_by_role('button',name='Continue').click()
+        for action,outcome in [
+            ('Deliver the application code','Files alone cannot answer'),
+            ('Prepare the runtime and configuration','still is not running'),
+            ('Start the app','process is running'),
+            ('Verify from the remote host','not public internet access')
+        ]:
+            desktop.get_by_role('button',name=action,exact=True).click()
+            expect(desktop.locator('figcaption')).to_contain_text(outcome)
+        desktop.screenshot(path=str(root/'deployment-preview.png'))
+        desktop.get_by_role('button',name='Reset illustration').click()
+        expect(desktop.locator('figcaption')).to_contain_text('no TinyShop code or process')
+        desktop.get_by_role('button',name='Continue').click()
+        desktop.get_by_role('button',name='Turn off your laptop').click()
+        expect(desktop.locator('figcaption')).to_contain_text('secured entry point')
         desktop.get_by_role('button',name='Finish chapter').click()
         expect(desktop.get_by_role('heading',name='You reached the end of the chapter.')).to_be_visible()
         desktop.get_by_role('button',name='Try the optional practice').click()
@@ -50,18 +73,23 @@ try:
         assert info.value.suggested_filename=='server.mjs'
         assert Path(info.value.path()).read_text()==(root/'starter/server.mjs').read_text()
         assert not errors,errors
-        mobile=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion='reduce')
-        mobile.goto(url)
-        mobile.screenshot(path=str(root/'mobile-preview.png'),full_page=True)
-        for i in range(10):
-            expect(mobile.get_by_text(f'Lesson {i+1} of 10')).to_be_visible()
-            assert mobile.evaluate('document.documentElement.scrollWidth === window.innerWidth'), f'overflow on lesson {i+1}'
-            demo=mobile.locator('.demo-button')
-            if demo.count():demo.tap()
-            assert mobile.evaluate('document.documentElement.scrollWidth === window.innerWidth'), f'overflow activated on lesson {i+1}'
-            mobile.get_by_role('button',name='Continue' if i<9 else 'Finish chapter').tap()
-        expect(mobile.get_by_role('heading',name='Your first chapter is complete.')).to_be_visible()
+        for width in (320,390,600):
+            mobile=browser.new_page(viewport={'width':width,'height':844},is_mobile=True,has_touch=True,reduced_motion='reduce')
+            mobile.on('pageerror',lambda error:errors.append(str(error)))
+            mobile.goto(url)
+            if width==390:mobile.screenshot(path=str(root/'mobile-preview.png'),full_page=True)
+            for i in range(19):
+                expect(mobile.get_by_text(f'Lesson {i+1} of 19')).to_be_visible()
+                assert mobile.evaluate('document.documentElement.scrollWidth === window.innerWidth'), f'overflow {width}px on lesson {i+1}'
+                demo=mobile.locator('.demo-button')
+                for _ in range(5):
+                    if not demo.count() or demo.inner_text()=='Reset illustration':break
+                    demo.tap()
+                    assert mobile.evaluate('document.documentElement.scrollWidth === window.innerWidth'), f'overflow {width}px activated on lesson {i+1}'
+                mobile.get_by_role('button',name='Continue' if i<18 else 'Finish chapter').tap()
+            expect(mobile.get_by_role('heading',name='Your first chapter is complete.')).to_be_visible()
+            mobile.close()
+        assert not errors,errors
         browser.close()
 finally:
     server.shutdown()
-print('PASS: chapter navigation, saved progress, optional interactive illustrations, failure, browser history, starter download and all ten mobile pages.')

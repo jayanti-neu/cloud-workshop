@@ -4,3 +4,21 @@
 @media(max-width:560px){.header{min-height:58px;padding:0 16px}.main{padding:25px 16px 18px}.progress-track{margin-bottom:22px}.intro{font-size:16px;margin-bottom:20px}.diagram{min-height:222px;padding:18px 12px}.host{min-width:190px;padding:10px;gap:12px}.host-label{font-size:12px}.host-status{font-size:10px}.app-tile{min-width:92px;padding:10px 8px}.app-tile strong{font-size:13px}.tile-status{font-size:10px}.network,.ip-scene{flex-direction:column;gap:8px}.connection{min-height:37px;min-width:0;width:100%;max-width:145px;flex:none;justify-content:center}.connection-line{width:2px;height:23px}.connection-line:after{top:auto;right:-2.5px;bottom:0;transform:rotate(135deg)}.connection.both .connection-line:before{left:-2.5px;top:0;transform:rotate(135deg)}.connection.out .connection-line i,.connection.both .connection-line i{left:-3px;top:0;animation-name:vertical-packet}.diagram-request .host,.port-scene .host{min-width:190px}.ip-stack{flex-direction:row;justify-content:center;width:100%}.ip-node{min-width:0;width:47%;max-width:145px}.ip-node code{font-size:12px}.provider .host{min-width:175px}.remote-scene{gap:9px}.remote-top .host{min-width:180px}.figure figcaption{font-size:14px;padding:15px 14px 8px;min-height:0}.lesson-nav{margin-top:18px}.outline{top:58px}.local-note{margin-top:14px}.primary-button,.secondary-button{font-size:14px;padding:10px 15px;min-height:44px}.browser-node{min-width:100px}.diagram-request .browser-node,.diagram-port .browser-node,.diagram-wrong-port .browser-node,.diagram-cloud .browser-node{padding:8px}.host-body{min-height:71px}}
 @keyframes vertical-packet{from{top:0}to{top:calc(100% - 8px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Same host and progressively wider network boundaries, kept visually quiet. */
+.host-wide{width:min(100%,480px);max-width:480px}.host-wide>.host-body{display:block}.host-wide .network{gap:10px}
+.app-stack{display:flex;flex-direction:column;gap:8px;max-width:100%;flex-shrink:0}
+.boundary{width:min(100%,600px);border:1px dashed #9eafa8;border-radius:14px;padding:12px;background:#f4f8f5;display:flex;flex-direction:column;gap:14px;min-width:0}
+.boundary-label{color:#48665a;font-size:13px;font-weight:650}
+.ip-pair{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.separation-label{font-size:12px;color:#526761;flex:1;max-width:125px;min-width:64px;text-align:center}
+.empty-host{border:1px dashed #b4c2b4;border-radius:9px;background:#f6f8f4;padding:20px 12px;text-align:center;font-size:13px;color:#526761;min-width:160px}
+.verification-note{color:#215c4b;background:#e0eee5;border-radius:6px;font-size:12px;text-align:center;padding:5px;font-weight:650}
+.lesson-bridge{color:#53675e;font-size:15px;margin:18px 0 0;line-height:1.5}
+.diagram-phone-localhost .host,.diagram-outside .host,.diagram-remote .host,.diagram-deployment .host,.diagram-cloud .host{min-width:180px}
+.diagram .network>.app-stack{max-width:170px}.diagram .network .port{font-size:11px;overflow-wrap:anywhere;white-space:normal}
+.diagram-outside .boundary{width:auto}.diagram-outside .boundary .host{min-width:165px}
+@media(max-width:560px){
+ .host-wide{min-width:0;width:100%}.boundary{padding:10px}.ip-pair{gap:6px}.ip-pair .ip-node{width:47%}.app-stack{flex-direction:row;flex-wrap:wrap;justify-content:center;width:100%}.diagram .network>.app-stack{max-width:100%}.app-stack .chosen-app{max-width:100%}.separation-label{min-width:0;max-width:none;flex:none;padding:3px 0}.lesson-bridge{font-size:14px;margin-top:14px}
+ .diagram-phone-localhost .host,.diagram-remote .host,.diagram-deployment .host,.diagram-cloud .host{min-width:180px;max-width:100%}
+}
