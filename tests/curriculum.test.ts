@@ -30,8 +30,8 @@ test('definitions precede practice, remote rental precedes actual deployment',()
     step=nextDemoStep(deployment,step);
     assert.equal(demoCaption(deployment,step),beat.caption);
   }
-  assert.equal(demoButtonLabel(deployment,step),'Reset illustration');
-  assert.equal(nextDemoStep(deployment,step),0);
+  assert.equal(demoButtonLabel(deployment,step),null);
+  assert.equal(nextDemoStep(deployment,step),4);
 });
 test('previous and next respect boundaries',()=>{
   assert.equal(adjacentLesson('host',-1),null);
@@ -54,4 +54,17 @@ test('invalid, old or duplicate local progress is handled safely',()=>{
   assert.deepEqual(readProgress('{"version":2,"lastPage":"cloud","completed":["host","fake","host"]}').completed,['host']);
   assert.equal(pageFromHash('#practice'),'practice');
   assert.equal(pageFromHash('#not-a-page'),null);
+});
+
+test('controls reverse system states or repeat the action rather than resetting generically',()=>{
+  const process=lessons.find(l=>l.id==='process')!;
+  assert.equal(demoButtonLabel(process,1),'Stop TinyShop');
+  assert.equal(nextDemoStep(process,1),0);
+  const stopped=lessons.find(l=>l.id==='stopped')!;
+  assert.equal(demoButtonLabel(stopped,1),'Restart the app');
+  assert.equal(nextDemoStep(stopped,1),0);
+  const loop=lessons.find(l=>l.id==='localhost')!;
+  assert.equal(demoButtonLabel(loop,1),'Trace localhost again');
+  assert.equal(nextDemoStep(loop,1),1);
+  for(const lesson of lessons)assert.notEqual(demoButtonLabel(lesson,lesson.beats?.length??0),'Reset illustration');
 });

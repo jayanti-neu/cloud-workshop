@@ -20,9 +20,9 @@ export const lessons:readonly Lesson[]=[
   {id:'process',section:inside,title:'An app needs to be running.',introduction:'TinyShop’s files are on your laptop. But the files alone cannot answer a customer. When you start the program, the operating system creates a running instance of it, called a process.',caption:'TinyShop is installed but not running.',beats:[{action:'Start TinyShop',caption:'TinyShop is now a running process on your laptop.'}],bridge:'Let’s see what changes if we stop just that process.'},
   {id:'stopped',section:inside,title:'What if the app stops?',introduction:'Your laptop is still on. You can use other programs. But stopping TinyShop removes the running process that answers its visitors. The host being on and the app running are different things.',caption:'The laptop is on, and TinyShop is running.',beats:[{action:'Stop the app',caption:'The laptop is still on. TinyShop has stopped and cannot answer requests.'}],bridge:'A host can also run more than one process.'},
   {id:'multiple',section:inside,title:'One host, many apps.',introduction:'You need a small Stockroom app alongside TinyShop. They can run on the same laptop as separate processes, using the same computer’s resources.',caption:'TinyShop is running on your laptop.',beats:[{action:'Start Stockroom',caption:'Both apps are running separately on the same host.'}],bridge:'How does your browser ask one of these apps for a page?'},
-  {id:'request',section:inside,title:'Your browser asks for a page.',introduction:'Your browser sends a message called a request. TinyShop replies with a response. The rules they use to exchange web messages are called HTTP (Hypertext Transfer Protocol).',caption:'The browser and TinyShop are on the same laptop.',beats:[{action:'Watch the request',caption:'TinyShop receives the HTTP request and sends a response. Now the browser can display the page.'}],bridge:'When computers communicate, each message needs a destination.'},
+  {id:'request',section:inside,title:'Your browser asks for a page.',introduction:'Your browser sends a message called a request. TinyShop replies with a response. The rules they use to exchange web messages are called HTTP (Hypertext Transfer Protocol).',caption:'The browser and TinyShop are on the same laptop.',beats:[{action:'Send a request',caption:'TinyShop receives the HTTP request and sends a response. Now the browser can display the page.'}],bridge:'When computers communicate, each message needs a destination.'},
   {id:'ip',section:inside,title:'Give each computer an address.',introduction:'An Internet Protocol (IP) address helps network messages find their destination. Your laptop and phone can have different addresses on the same home network. Here we use addresses meant for the home network.',caption:'Your laptop: 192.168.1.10. Your phone: 192.168.1.20.',beats:[{action:'Choose the laptop’s address',caption:'192.168.1.10 identifies the laptop’s destination in this example, not TinyShop or Stockroom specifically.'}],bridge:'But what address do we use when the browser and app are on the same computer?'},
-  {id:'localhost',section:inside,title:'Localhost means this device.',introduction:'When you type localhost, you are referring to the computer making the request. In IPv4 (the four-number address format we use), 127.0.0.1 is its loopback address. Traffic stays on that device.',caption:'Your laptop’s browser is using an address that points back to itself.',beats:[{action:'Send to 127.0.0.1',caption:'Traffic addressed here stays inside your laptop. We have not selected an app yet.'}],bridge:'Both apps share that address. How do we select one of them?'},
+  {id:'localhost',section:inside,title:'Localhost means this device.',introduction:'When you type localhost, you are referring to the computer making the request. In IPv4 (the four-number address format we use), 127.0.0.1 is its loopback address. Traffic stays on that device.',caption:'Your laptop’s browser is using an address that points back to itself.',beats:[{action:'Trace localhost',caption:'Traffic addressed here stays inside your laptop. We have not selected an app yet.'}],bridge:'Both apps share that address. How do we select one of them?'},
   {id:'port',section:inside,title:'A port selects the destination endpoint.',introduction:'An address identifies a network destination. A port is a number that distinguishes destinations for connections at that address. We choose different port numbers for our two apps.',caption:'TinyShop is configured for port 3000. Stockroom is configured for 4000.',beats:[{action:'Choose port 3000',caption:'The destination is now 127.0.0.1:3000. The address and port together identify where to connect, not a physical plug.'}],bridge:'Before any web message can arrive, we need a connection.'},
   {id:'tcp',section:inside,title:'First, establish a connection.',introduction:'In our example, HTTP travels over TCP (Transmission Control Protocol). TCP provides a connection that delivers bytes reliably and in order. The browser first connects to the chosen address and port.',caption:'The browser wants to connect to 127.0.0.1:3000.',beats:[{action:'Establish a TCP connection',caption:'The connection can now carry the web request. We have not sent the HTTP message yet.'}],bridge:'Why is the application ready to accept that connection?'},
   {id:'listener',section:inside,title:'An application waits for connections.',introduction:'TinyShop asks the operating system to accept incoming TCP connections at its address and port. We say it is listening there; the waiting endpoint is a listener. A running program need not be listening.',caption:'TinyShop accepts connections at 127.0.0.1:3000. Stockroom uses port 4000.',beats:[{action:'Connect to TinyShop',caption:'The operating system matches port 3000 on the requested address. TinyShop can receive the HTTP request after the connection is established.'}],bridge:'What happens if we choose a port where nothing is listening?'},
@@ -45,12 +45,25 @@ export const lessons:readonly Lesson[]=[
 export function demoCaption(lesson:Lesson,step:number):string{
   return step>0?lesson.beats?.[step-1]?.caption??lesson.caption:lesson.caption;
 }
+const reverseActions:Readonly<Record<string,string>>={
+  process:'Stop TinyShop',stopped:'Restart the app',multiple:'Stop Stockroom',
+  binding:'Bind to loopback again',firewall:'Block the phone again',
+  remote:'Release the empty host in the model',cloud:'Turn your laptop back on'
+};
+const repeatActions:Readonly<Record<string,string>>={
+  request:'Send another request',ip:'Choose the laptop’s address again',
+  localhost:'Trace localhost again',port:'Choose port 3000 again',
+  tcp:'Establish another connection',listener:'Connect again',
+  'wrong-port':'Try port 3001 again','phone-localhost':'Send another request',
+  lan:'Send another request',outside:'Try the private address again'
+};
 export function demoButtonLabel(lesson:Lesson,step:number):string|null{
   if(!lesson.beats?.length)return null;
-  return lesson.beats[step]?.action??'Reset illustration';
+  return lesson.beats[step]?.action??reverseActions[lesson.id]??repeatActions[lesson.id]??null;
 }
 export function nextDemoStep(lesson:Lesson,step:number):number{
-  return step<(lesson.beats?.length??0)?step+1:0;
+  const count=lesson.beats?.length??0;
+  return step<count?step+1:reverseActions[lesson.id]?0:count;
 }
 
 export const pageIds = [...lessons.map(l=>l.id),'complete','practice'] as const;

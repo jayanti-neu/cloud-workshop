@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {adjacentLesson,defaultProgress,demoButtonLabel,demoCaption,nextDemoStep,lessons,navigateProgress,pageFromHash,readProgress,type LearningProgress} from './curriculum.ts';
-import {Diagram} from './diagram.tsx';
+import {adjacentLesson,defaultProgress,lessons,navigateProgress,pageFromHash,readProgress,type LearningProgress} from './curriculum.ts';
+import {SimulationPanel} from './simulation-panel.tsx';
 import starterSource from '../starter/server.mjs?raw';
 import './style.css';
 
@@ -30,7 +30,6 @@ function Practice({go,titleRef}:{go:(page:string)=>void;titleRef:React.RefObject
 function App(){
   const [progress,setProgress]=useState(()=>{const p=load();return navigateProgress(p,pageFromHash(window.location.hash)??p.lastPage)});
   const [page,setPage]=useState(()=>pageFromHash(window.location.hash)??load().lastPage);
-  const [step,setStep]=useState(0);
   const [outline,setOutline]=useState(false);
   const titleRef=useRef<HTMLHeadingElement>(null);
   const didMount=useRef(false);
@@ -38,13 +37,13 @@ function App(){
   const lesson=index>=0?lessons[index]:null;
   function go(next:string,complete?:string){
     setProgress(p=>{const n=navigateProgress(p,next,complete);save(n);return n});
-    setPage(next);setStep(0);setOutline(false);
+    setPage(next);setOutline(false);
     if(window.location.hash!=='#'+next)window.history.pushState(null,'','#'+next);
   }
   useEffect(()=>{
     const apply=()=>{
       const next=pageFromHash(window.location.hash);if(!next)return;
-      setPage(next);setStep(0);setOutline(false);
+      setPage(next);setOutline(false);
       setProgress(p=>{const n=navigateProgress(p,next);save(n);return n});
     };
     window.addEventListener('popstate',apply);window.addEventListener('hashchange',apply);
@@ -59,7 +58,6 @@ function App(){
   },[page,lesson]);
   const previous=lesson?adjacentLesson(lesson.id,-1):null;
   const next=lesson?adjacentLesson(lesson.id,1):null;
-  const demoLabel=lesson?demoButtonLabel(lesson,step):null;
   return <>
     <header className="header">
       <div className="brand"><span className="brand-mark" aria-hidden="true"><span/><span/><span/></span>Cloud Workshop</div>
@@ -75,11 +73,7 @@ function App(){
         <div className="progress-track" role="progressbar" aria-label="Current lesson" aria-valuemin={1} aria-valuemax={lessons.length} aria-valuenow={index+1}><span style={{width:((index+1)/lessons.length*100)+'%'}}/></div>
         <h1 ref={titleRef} tabIndex={-1}>{lesson.title}</h1>
         <p className="intro">{lesson.introduction}</p>
-        <figure className="figure">
-          <Diagram lesson={lesson} step={step}/>
-          <figcaption aria-live="polite">{demoCaption(lesson,step)}</figcaption>
-          {demoLabel&&<button className="demo-button" onClick={()=>setStep(s=>nextDemoStep(lesson,s))}>{demoLabel}</button>}
-        </figure>
+        <SimulationPanel key={lesson.id} lesson={lesson}/>
         <p className="lesson-bridge">{lesson.bridge}</p>
         <nav className="lesson-nav" aria-label="Lesson navigation">
           <button className="secondary-button" disabled={!previous} onClick={()=>previous&&go(previous)}>{iconArrow('left')} Previous</button>
