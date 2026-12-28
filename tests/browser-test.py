@@ -17,7 +17,13 @@ try:
         desktop=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce')
         errors=[]
         desktop.on('pageerror',lambda error:errors.append(str(error)))
+        # Simulate the embedded preview losing its external CSS requests.
+        # The page must still have its real visual layout, not browser defaults.
+        desktop.route('**/*.css',lambda route:route.abort())
         desktop.goto(url)
+        expect(desktop.locator('.header')).to_have_css('display','flex')
+        expect(desktop.locator('.diagram')).to_have_css('display','flex')
+        expect(desktop.locator('.primary-button')).to_have_css('background-color','rgb(33, 92, 75)')
         expect(desktop.get_by_role('heading',name='Your shop starts on your laptop.')).to_be_visible()
         expect(desktop.get_by_role('button',name='Previous')).to_be_disabled()
         desktop.screenshot(path=str(root/'preview.png'))
